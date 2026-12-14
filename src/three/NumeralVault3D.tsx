@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { BRAND_COLORS } from '../styles/tokens';
 
@@ -42,7 +42,9 @@ export function NumeralVault3D({
   paused,
   accentColor = BRAND_COLORS.signalOrange,
 }: NumeralVault3DProps) {
+  const { viewport } = useThree();
   const ringRef = useRef<THREE.Group | null>(null);
+  const fitFactor = Math.min(1, (viewport.width * 0.84) / 3.25);
   const doorLeftRef = useRef<THREE.Mesh | null>(null);
   const doorRightRef = useRef<THREE.Mesh | null>(null);
   const reelMeshesRef = useRef<Array<THREE.Mesh | null>>([]);
@@ -88,18 +90,18 @@ export function NumeralVault3D({
           0.08
         );
         ringRef.current.position.y = THREE.MathUtils.lerp(ringRef.current.position.y, -0.05, 0.08);
-        ringRef.current.scale.setScalar(THREE.MathUtils.lerp(ringRef.current.scale.x, 0.88, 0.08));
+        ringRef.current.scale.setScalar(THREE.MathUtils.lerp(ringRef.current.scale.x, 0.88 * fitFactor, 0.08));
       } else if (mode === 'unlock-ready') {
         ringRef.current.rotation.z = THREE.MathUtils.lerp(ringRef.current.rotation.z, 0, 0.09);
         ringRef.current.rotation.x = THREE.MathUtils.lerp(ringRef.current.rotation.x, 0.12, 0.09);
         ringRef.current.position.y = THREE.MathUtils.lerp(ringRef.current.position.y, 0.62, 0.09);
-        ringRef.current.scale.setScalar(THREE.MathUtils.lerp(ringRef.current.scale.x, 0.66, 0.09));
+        ringRef.current.scale.setScalar(THREE.MathUtils.lerp(ringRef.current.scale.x, 0.66 * fitFactor, 0.09));
       } else {
         // unlock-opening
         ringRef.current.rotation.z = THREE.MathUtils.lerp(ringRef.current.rotation.z, 0, 0.16);
         ringRef.current.rotation.x = THREE.MathUtils.lerp(ringRef.current.rotation.x, 0, 0.16);
         ringRef.current.position.y = THREE.MathUtils.lerp(ringRef.current.position.y, 0.35, 0.14);
-        ringRef.current.scale.setScalar(THREE.MathUtils.lerp(ringRef.current.scale.x, 1.05, 0.14));
+        ringRef.current.scale.setScalar(THREE.MathUtils.lerp(ringRef.current.scale.x, 1.05 * fitFactor, 0.14));
       }
     }
 

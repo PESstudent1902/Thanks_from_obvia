@@ -40,12 +40,12 @@ export function MaskedText({
 
     tlRef.current?.kill();
 
-    if (reduced) {
+    if (reduced || paused) {
       gsap.set(targets, { yPercent: 0, opacity: 0 });
-      tlRef.current = gsap.timeline({ delay: delaySec * 0.4 }).to(targets, {
+      tlRef.current = gsap.timeline({ delay: paused ? 0.04 : delaySec * 0.4 }).to(targets, {
         opacity: 1,
-        duration: 0.36,
-        stagger: 0.015,
+        duration: 0.32,
+        stagger: 0.012,
         ease: 'none',
       });
     } else {
@@ -63,15 +63,6 @@ export function MaskedText({
       tlRef.current?.kill();
     };
   }, [text, delaySec, staggerSec, durationSec, reduced]);
-
-  useEffect(() => {
-    if (!tlRef.current) return;
-    if (paused) {
-      tlRef.current.pause();
-    } else {
-      tlRef.current.play();
-    }
-  }, [paused]);
 
   const chunks = by === 'line' ? text.split('\n') : text.split(' ');
 

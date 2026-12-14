@@ -74,14 +74,16 @@ function renderCharmSvg(charmId: CharmId, theme: PersonTheme) {
           <path d="M84 96 L56 84 M116 96 L144 84 M86 112 L54 114 M114 112 L146 114 M86 126 L60 144 M114 126 L140 144" stroke="#DCE9FF" strokeWidth="4" strokeLinecap="round" />
         </g>
       );
-    case 'notebook':
+    case 'redbull':
       return (
         <g>
-          <rect x="52" y="34" width="96" height="130" rx="8" fill={s} stroke="#18211A" strokeWidth="4" />
-          <rect x="52" y="34" width="16" height="130" rx="4" fill="#18211A" />
-          <path d="M118 164 L118 178 L127 170 L136 178 L136 164 Z" fill="#C94A38" />
-          <rect x="78" y="88" width="54" height="22" rx="3" fill="none" stroke="#18211A" strokeWidth="2.5" />
-          <text x="105" y="103" textAnchor="middle" fill="#18211A" fontSize="11" fontFamily="monospace">SORRY</text>
+          <rect x="74" y="34" width="52" height="128" rx="8" fill="#E2E6EC" stroke="#0D3EA8" strokeWidth="3" />
+          <rect x="74" y="34" width="26" height="64" fill="#0D3EA8" />
+          <rect x="100" y="98" width="26" height="64" fill="#0D3EA8" />
+          <circle cx="100" cy="98" r="16" fill="#F7C91E" />
+          <ellipse cx="90" cy="99" rx="10" ry="5" fill="#D91B38" />
+          <ellipse cx="110" cy="99" rx="10" ry="5" fill="#D91B38" />
+          <rect x="82" y="28" width="36" height="8" rx="3" fill="#CBD2DB" />
         </g>
       );
     case 'goat':

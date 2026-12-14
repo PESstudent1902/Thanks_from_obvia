@@ -691,16 +691,17 @@ export function CharmSlide({ person, onDragDelta }: CharmSlideProps) {
   const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!dragRef.current.active) return;
     const wasTap = dragRef.current.moved < 8;
-    const rect = e.currentTarget.getBoundingClientRect();
+    const stageEl = e.currentTarget.closest('.story-stage');
+    const rect = (stageEl ?? e.currentTarget).getBoundingClientRect();
     const relX = (dragRef.current.downX - rect.left) / rect.width;
     dragRef.current.active = false;
     setDragPaused(false);
 
     if (wasTap) {
-      if (relX < 0.28) {
+      if (relX < 0.3) {
         audioEngine.playWhoosh(-1);
         prevSlide();
-      } else if (relX > 0.72) {
+      } else if (relX > 0.68) {
         audioEngine.playWhoosh(1);
         nextSlide();
       }
@@ -754,8 +755,8 @@ export function CharmSlide({ person, onDragDelta }: CharmSlideProps) {
           as="p"
           text={person.charmCaption}
           className="t-serif"
-          delaySec={0.25}
-          durationSec={1.25}
+          delaySec={0.08}
+          durationSec={1.05}
           paused={paused}
           style={{
             margin: 0,

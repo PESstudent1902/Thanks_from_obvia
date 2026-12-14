@@ -1,21 +1,43 @@
 import { lazy, type ComponentType } from 'react';
 import type { CharmId } from '../types/story';
 
+const CHARM_LOADERS: Record<CharmId, () => Promise<{ default: ComponentType }>> = {
+  powerbank: () => import('./powerbank'),
+  blueant: () => import('./blueant'),
+  redbull: () => import('./redbull'),
+  goat: () => import('./goat'),
+  sportbike: () => import('./sportbike'),
+  hooktrophy: () => import('./hooktrophy'),
+  sugarcanebulb: () => import('./sugarcanebulb'),
+  brassstamp: () => import('./brassstamp'),
+  reelphone: () => import('./reelphone'),
+  twinstars: () => import('./twinstars'),
+  vadapav: () => import('./vadapav'),
+  marigold: () => import('./marigold'),
+  compass: () => import('./compass'),
+  toyrocket: () => import('./toyrocket'),
+  apartmentkey: () => import('./apartmentkey'),
+};
+
+export function preloadCharm(charmId: CharmId): void {
+  void CHARM_LOADERS[charmId]();
+}
+
 // Every charm splits into its own lazy chunk and loads only after unlock
 export const CHARM_COMPONENTS: Record<CharmId, React.LazyExoticComponent<ComponentType>> = {
-  powerbank: lazy(() => import('./powerbank')),
-  blueant: lazy(() => import('./blueant')),
-  notebook: lazy(() => import('./notebook')),
-  goat: lazy(() => import('./goat')),
-  sportbike: lazy(() => import('./sportbike')),
-  hooktrophy: lazy(() => import('./hooktrophy')),
-  sugarcanebulb: lazy(() => import('./sugarcanebulb')),
-  brassstamp: lazy(() => import('./brassstamp')),
-  reelphone: lazy(() => import('./reelphone')),
-  twinstars: lazy(() => import('./twinstars')),
-  vadapav: lazy(() => import('./vadapav')),
-  marigold: lazy(() => import('./marigold')),
-  compass: lazy(() => import('./compass')),
-  toyrocket: lazy(() => import('./toyrocket')),
-  apartmentkey: lazy(() => import('./apartmentkey')),
+  powerbank: lazy(CHARM_LOADERS.powerbank),
+  blueant: lazy(CHARM_LOADERS.blueant),
+  redbull: lazy(CHARM_LOADERS.redbull),
+  goat: lazy(CHARM_LOADERS.goat),
+  sportbike: lazy(CHARM_LOADERS.sportbike),
+  hooktrophy: lazy(CHARM_LOADERS.hooktrophy),
+  sugarcanebulb: lazy(CHARM_LOADERS.sugarcanebulb),
+  brassstamp: lazy(CHARM_LOADERS.brassstamp),
+  reelphone: lazy(CHARM_LOADERS.reelphone),
+  twinstars: lazy(CHARM_LOADERS.twinstars),
+  vadapav: lazy(CHARM_LOADERS.vadapav),
+  marigold: lazy(CHARM_LOADERS.marigold),
+  compass: lazy(CHARM_LOADERS.compass),
+  toyrocket: lazy(CHARM_LOADERS.toyrocket),
+  apartmentkey: lazy(CHARM_LOADERS.apartmentkey),
 };

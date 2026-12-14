@@ -1,5 +1,5 @@
 import { useMemo, useRef } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { BRAND_COLORS } from '../styles/tokens';
 
@@ -93,10 +93,14 @@ interface ObviaWordmark3DProps {
 }
 
 export function ObviaWordmark3D({ reducedMotion, paused }: ObviaWordmark3DProps) {
+  const { viewport } = useThree();
   const groupRef = useRef<THREE.Group | null>(null);
   const sweepLightRef = useRef<THREE.PointLight | null>(null);
   const letterRefs = useRef<Array<THREE.Mesh | null>>([]);
   const progressRef = useRef(reducedMotion ? 1 : 0);
+
+  // Fit all 5 extruded letters comfortably inside 9:16 portrait and desktop viewports
+  const fitScale = Math.min(0.76, (viewport.width * 0.78) / 3.24);
 
   const letters = useMemo(() => {
     const extrudeOpts: THREE.ExtrudeGeometryOptions = {
@@ -109,11 +113,11 @@ export function ObviaWordmark3D({ reducedMotion, paused }: ObviaWordmark3DProps)
     };
 
     const specs = [
-      { key: 'O', shape: createLetterO(), x: -1.34, startZ: 4.5, orange: false },
-      { key: 'B', shape: createLetterB(), x: -0.64, startZ: -4.0, orange: false },
-      { key: 'V', shape: createLetterV(), x: 0.04, startZ: 5.5, orange: false },
-      { key: 'I', shape: createLetterI(), x: 0.56, startZ: -3.2, orange: true },
-      { key: 'A', shape: createLetterA(), x: 1.16, startZ: 4.0, orange: false },
+      { key: 'O', shape: createLetterO(), x: -1.24, startZ: 4.5, orange: false },
+      { key: 'B', shape: createLetterB(), x: -0.54, startZ: -4.0, orange: false },
+      { key: 'V', shape: createLetterV(), x: 0.14, startZ: 5.5, orange: false },
+      { key: 'I', shape: createLetterI(), x: 0.66, startZ: -3.2, orange: true },
+      { key: 'A', shape: createLetterA(), x: 1.26, startZ: 4.0, orange: false },
     ];
 
     return specs.map((spec) => {
@@ -154,7 +158,7 @@ export function ObviaWordmark3D({ reducedMotion, paused }: ObviaWordmark3DProps)
   });
 
   return (
-    <group ref={groupRef} position={[0, 0.35, 0]} scale={0.78}>
+    <group ref={groupRef} position={[0, 0.28, 0]} scale={fitScale}>
       <pointLight
         ref={sweepLightRef}
         position={[0, 0.8, 2.4]}

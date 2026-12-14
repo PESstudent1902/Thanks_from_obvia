@@ -124,11 +124,11 @@ export function Slide2Thanks() {
 
     tlRef.current?.kill();
 
-    if (reduced) {
+    if (reduced || paused) {
       gsap.set([...words, bang], { yPercent: 0, opacity: 0 });
       tlRef.current = gsap
-        .timeline({ delay: 0.12 })
-        .to(words, { opacity: 1, duration: 0.4, stagger: 0.02, ease: 'none' })
+        .timeline({ delay: paused ? 0.05 : 0.12 })
+        .to(words, { opacity: 1, duration: 0.32, stagger: 0.015, ease: 'none' })
         .to(bang, {
           opacity: 1,
           duration: 0.2,
@@ -167,12 +167,6 @@ export function Slide2Thanks() {
       tl.kill();
     };
   }, [reduced]);
-
-  useEffect(() => {
-    if (!tlRef.current) return;
-    if (paused) tlRef.current.pause();
-    else tlRef.current.play();
-  }, [paused]);
 
   return (
     <section

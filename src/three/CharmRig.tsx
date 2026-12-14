@@ -1,5 +1,5 @@
 import { useRef, type ReactNode } from 'react';
-import { useFrame } from '@react-three/fiber';
+import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 
 interface CharmRigProps {
@@ -7,6 +7,7 @@ interface CharmRigProps {
   dragDeltaRef: React.MutableRefObject<{ rx: number; ry: number }>;
   reducedMotion: boolean;
   paused: boolean;
+  visible?: boolean;
 }
 
 export function CharmRig({
@@ -14,14 +15,19 @@ export function CharmRig({
   dragDeltaRef,
   reducedMotion,
   paused,
+  visible = true,
 }: CharmRigProps) {
+  const { viewport } = useThree();
   const groupRef = useRef<THREE.Group | null>(null);
   const velRef = useRef({ rx: 0, ry: 0 });
   const rotRef = useRef({ rx: 0.14, ry: -0.25 });
 
+  // Fit charms cleanly inside 9:16 mobile portrait viewports as well as desktop
+  const fitScale = Math.min(1, (viewport.width * 0.84) / 2.1);
+
   useFrame((state, delta) => {
     const g = groupRef.current;
-    if (!g) return;
+    if (!g || !visible) return;
 
     // Consume accumulated pointer drag with smooth inertia
     const drag = dragDeltaRef.current;
@@ -56,5 +62,9 @@ export function CharmRig({
     }
   });
 
-  return <group ref={groupRef}>{children}</group>;
+  return (
+    <group ref={groupRef} visible={visible} scale={fitScale}>
+      {children}
+    </group>
+  );
 }

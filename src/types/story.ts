@@ -1,7 +1,7 @@
 export type CharmId =
   | 'powerbank'
   | 'blueant'
-  | 'notebook'
+  | 'redbull'
   | 'goat'
   | 'sportbike'
   | 'hooktrophy'

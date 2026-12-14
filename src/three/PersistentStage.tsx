@@ -18,9 +18,16 @@ import { StudioLights } from './StudioLights';
 import { ObviaWordmark3D } from './ObviaWordmark3D';
 import { NumeralVault3D } from './NumeralVault3D';
 import { CharmRig } from './CharmRig';
-import { CHARM_COMPONENTS } from '../charms/charmRegistry';
+import { CHARM_COMPONENTS, preloadCharm } from '../charms/charmRegistry';
 import { useStoryStore } from '../store/useStoryStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+
+function CharmReadySignal({ onReady }: { onReady: () => void }) {
+  useEffect(() => {
+    onReady();
+  }, [onReady]);
+  return null;
+}
 
 export interface PersistentStageHandle {
   captureCharmSnapshot: () => Promise<string | null>;
@@ -71,6 +78,7 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
     );
     const [bloomEnabled, setBloomEnabled] = useState(true);
     const [forceCharmFrame, setForceCharmFrame] = useState(false);
+    const [warmedCharmId, setWarmedCharmId] = useState<string | null>(null);
 
     const person = useStoryStore((s) => s.person);
     const unlockPhase = useStoryStore((s) => s.unlockPhase);
@@ -80,6 +88,16 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
     const reduced = useReducedMotion();
 
     const glRef = useRef<THREE.WebGLRenderer | null>(null);
+
+    // Preload the unlocked person's charm chunk immediately after unlock
+    // so geometries, textures, and shaders are already hot before reaching the Charm slide.
+    useEffect(() => {
+      if (!person) {
+        setWarmedCharmId(null);
+        return;
+      }
+      preloadCharm(person.charmId);
+    }, [person]);
 
     useEffect(() => {
       try {
@@ -121,6 +139,17 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
       currentSlideKind === 'intro-code' || currentSlideKind === 'intro-unlock';
     const showCharm =
       Boolean(person) && (currentSlideKind === 'charm' || forceCharmFrame);
+    const preMountCharm = Boolean(person) && unlockPhase !== 'locked';
+    const needsWarmup = Boolean(person) && preMountCharm && warmedCharmId !== person?.charmId;
+
+    const handleCharmReady = useCallback(() => {
+      if (!person) return;
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          setWarmedCharmId(person.charmId);
+        });
+      });
+    }, [person]);
 
     const activeStageBg = showCharm && person
       ? person.theme.surfaceAlt
@@ -133,6 +162,7 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
     const CharmComponent = person ? CHARM_COMPONENTS[person.charmId] : null;
 
     const has3DContent = showWordmark || showRing || showCharm;
+    const shouldRenderLoop = !tabHidden && (has3DContent || needsWarmup);
 
     return (
       <div
@@ -149,7 +179,7 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
         <WebGLErrorBoundary onError={() => setWebglAvailable(false)}>
           <Canvas
             dpr={dpr}
-            frameloop={tabHidden || !has3DContent ? 'never' : 'always'}
+            frameloop={shouldRenderLoop ? 'always' : 'never'}
             camera={{ position: [0, 0.15, 4.6], fov: 38 }}
             gl={{
               antialias: true,
@@ -207,22 +237,24 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
               />
             ) : null}
 
-            {showCharm && CharmComponent ? (
+            {preMountCharm && CharmComponent ? (
               <CharmRig
                 dragDeltaRef={dragDeltaRef}
                 reducedMotion={reduced}
                 paused={paused}
+                visible={showCharm}
               >
                 <Suspense fallback={null}>
                   <CharmComponent />
+                  <CharmReadySignal onReady={handleCharmReady} />
                 </Suspense>
               </CharmRig>
             ) : null}
 
-            {showCharm && bloomEnabled ? (
+            {(showCharm || needsWarmup) && bloomEnabled ? (
               <EffectComposer multisampling={0}>
                 <Bloom
-                  intensity={0.22}
+                  intensity={showCharm ? 0.22 : 0}
                   luminanceThreshold={0.86}
                   mipmapBlur
                 />
