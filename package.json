@@ -1,0 +1,43 @@
+{
+  "name": "obvia-thank-you",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "seal": "tsx scripts/seal.ts",
+    "lint:copy": "tsx scripts/lint-copy.ts",
+    "verify:dist": "tsx scripts/verify-dist.ts",
+    "test": "vitest run",
+    "build": "npm run seal && npm run lint:copy && tsc -b && vite build && npm run verify:dist",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
+    "@react-three/postprocessing": "^3.2.2",
+    "gsap": "^3.15.1",
+    "postprocessing": "^6.39.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.182.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@fontsource/bricolage-grotesque": "^5.2.8",
+    "@fontsource/instrument-serif": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.8",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "@types/three": "0.182.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tsx": "^4.19.4",
+    "typescript": "^5.8.3",
+    "vite": "^8.4.3",
+    "vitest": "^5.1.2"
+  }
+}

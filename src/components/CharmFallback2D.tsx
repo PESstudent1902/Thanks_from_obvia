@@ -1,0 +1,197 @@
+import { useState } from 'react';
+import type { CharmId, PersonTheme } from '../types/story';
+
+interface CharmFallback2DProps {
+  charmId: CharmId;
+  theme: PersonTheme;
+}
+
+export function CharmFallback2D({ charmId, theme }: CharmFallback2DProps) {
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
+
+  const handleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    setTilt({ x: ny * -14, y: nx * 16 });
+  };
+
+  return (
+    <div
+      onPointerMove={handleMove}
+      onPointerLeave={() => setTilt({ x: 0, y: 0 })}
+      style={{
+        width: '240px',
+        height: '240px',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        perspective: '700px',
+      }}
+    >
+      <div
+        style={{
+          width: '200px',
+          height: '200px',
+          transform: `rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`,
+          transition: 'transform 180ms cubic-bezier(0.16, 1, 0.3, 1)',
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'center',
+        }}
+      >
+        <svg viewBox="0 0 200 200" width="200" height="200" aria-hidden="true">
+          <ellipse cx="100" cy="182" rx="54" ry="10" fill="rgba(0,0,0,0.34)" />
+          {renderCharmSvg(charmId, theme)}
+        </svg>
+      </div>
+    </div>
+  );
+}
+
+function renderCharmSvg(charmId: CharmId, theme: PersonTheme) {
+  const a = theme.accent;
+  const s = theme.secondary;
+  const p = theme.primary;
+
+  switch (charmId) {
+    case 'powerbank':
+      return (
+        <g>
+          <rect x="64" y="34" width="72" height="128" rx="16" fill={s} stroke={p} strokeWidth="4" />
+          <rect x="76" y="48" width="48" height="20" rx="6" fill={p} />
+          <text x="100" y="62" textAnchor="middle" fill={s} fontSize="12" fontFamily="monospace">100%</text>
+          <path d="M100 132 C88 122 80 112 88 103 C94 97 100 104 100 104 C100 104 106 97 112 103 C120 112 112 122 100 132 Z" fill={a} />
+        </g>
+      );
+    case 'blueant':
+      return (
+        <g>
+          <circle cx="100" cy="40" r="14" fill="none" stroke="#DCE9FF" strokeWidth="5" />
+          <ellipse cx="100" cy="78" rx="16" ry="18" fill="#1860D8" />
+          <ellipse cx="100" cy="108" rx="13" ry="16" fill="#0B3C8C" />
+          <ellipse cx="100" cy="140" rx="22" ry="26" fill="#1860D8" />
+          <path d="M84 96 L56 84 M116 96 L144 84 M86 112 L54 114 M114 112 L146 114 M86 126 L60 144 M114 126 L140 144" stroke="#DCE9FF" strokeWidth="4" strokeLinecap="round" />
+        </g>
+      );
+    case 'notebook':
+      return (
+        <g>
+          <rect x="52" y="34" width="96" height="130" rx="8" fill={s} stroke="#18211A" strokeWidth="4" />
+          <rect x="52" y="34" width="16" height="130" rx="4" fill="#18211A" />
+          <path d="M118 164 L118 178 L127 170 L136 178 L136 164 Z" fill="#C94A38" />
+          <rect x="78" y="88" width="54" height="22" rx="3" fill="none" stroke="#18211A" strokeWidth="2.5" />
+          <text x="105" y="103" textAnchor="middle" fill="#18211A" fontSize="11" fontFamily="monospace">SORRY</text>
+        </g>
+      );
+    case 'goat':
+      return (
+        <g>
+          <polygon points="100,158 64,116 56,70 100,56 144,70 136,116" fill="#E8B923" stroke="#FFF4C2" strokeWidth="3" />
+          <path d="M72 64 C52 38 38 42 42 64 M128 64 C148 38 162 42 158 64" fill="none" stroke="#E8B923" strokeWidth="10" strokeLinecap="round" />
+          <polygon points="84,92 94,96 86,102" fill="#101010" />
+          <polygon points="116,92 106,96 114,102" fill="#101010" />
+        </g>
+      );
+    case 'sportbike':
+      return (
+        <g>
+          <circle cx="58" cy="136" r="24" fill="none" stroke="#A6FF00" strokeWidth="6" />
+          <circle cx="132" cy="136" r="24" fill="none" stroke="#A6FF00" strokeWidth="6" />
+          <path d="M58 136 L90 96 L124 94 L132 136 M88 96 L72 78 L104 78" fill="none" stroke="#EFEFEF" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x="148" y="92" width="28" height="66" rx="6" fill="#111" stroke="#A6FF00" strokeWidth="3" />
+        </g>
+      );
+    case 'hooktrophy':
+      return (
+        <g>
+          <rect x="66" y="142" width="68" height="22" rx="4" fill="#141010" />
+          <path d="M72 90 L128 90 L114 134 L86 134 Z" fill="#F2C14E" />
+          <path d="M100 42 L100 76 C100 90 120 90 120 74" fill="none" stroke="#FFF6EB" strokeWidth="6" strokeLinecap="round" />
+        </g>
+      );
+    case 'sugarcanebulb':
+      return (
+        <g>
+          <circle cx="100" cy="86" r="38" fill="#F2D45C" />
+          <rect x="84" y="120" width="32" height="28" rx="4" fill="#8C998A" />
+          <path d="M62 156 C54 114 146 102 134 52" fill="none" stroke="#4D8A2B" strokeWidth="10" strokeLinecap="round" />
+        </g>
+      );
+    case 'brassstamp':
+      return (
+        <g>
+          <path d="M84 44 C84 32 116 32 116 44 L108 106 L92 106 Z" fill="#D9A84E" />
+          <rect x="58" y="106" width="84" height="26" rx="4" fill="#E4BA66" />
+          <rect x="58" y="132" width="84" height="10" fill="#3DDCFF" />
+          <text x="100" y="168" textAnchor="middle" fill="#3DDCFF" fontSize="26" fontWeight="800">A+</text>
+        </g>
+      );
+    case 'reelphone':
+      return (
+        <g>
+          <rect x="64" y="30" width="72" height="138" rx="14" fill="#111110" stroke="#FFD21F" strokeWidth="4" />
+          <rect x="72" y="42" width="56" height="108" rx="6" fill="#232119" />
+          <path d="M100 102 C86 90 78 78 88 68 C94 62 100 70 100 70 C100 70 106 62 112 68 C122 78 114 90 100 102 Z" fill="#FF3B5C" />
+          <text x="100" y="132" textAnchor="middle" fill="#FFD21F" fontSize="16" fontFamily="monospace">999+</text>
+        </g>
+      );
+    case 'twinstars':
+      return (
+        <g>
+          <path d="M62 100 C88 86 112 86 138 100" fill="none" stroke={a} strokeWidth="3" strokeDasharray="4 4" />
+          <polygon points="56,64 64,84 86,84 68,96 74,116 56,104 38,116 44,96 26,84 48,84" fill="#FFB59E" stroke="#0F5257" strokeWidth="3" />
+          <polygon points="144,64 152,84 174,84 156,96 162,116 144,104 126,116 132,96 114,84 136,84" fill="#FFB59E" stroke="#0F5257" strokeWidth="3" />
+        </g>
+      );
+    case 'vadapav':
+      return (
+        <g>
+          <ellipse cx="100" cy="138" rx="74" ry="26" fill="#D5D8DC" stroke="#858A90" strokeWidth="4" />
+          <ellipse cx="96" cy="116" rx="46" ry="26" fill="#E8B968" />
+          <ellipse cx="96" cy="108" rx="34" ry="14" fill="#D18A22" />
+          <ellipse cx="96" cy="90" rx="42" ry="22" fill="#F2C87B" />
+          <path d="M138 134 C150 124 162 128 168 140" fill="none" stroke="#3C7A2E" strokeWidth="8" strokeLinecap="round" />
+        </g>
+      );
+    case 'marigold':
+      return (
+        <g>
+          {[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => {
+            const rad = (deg * Math.PI) / 180;
+            const cx = 100 + Math.cos(rad) * 44;
+            const cy = 98 + Math.sin(rad) * 44;
+            return <circle key={deg} cx={cx} cy={cy} r="18" fill={deg % 90 === 0 ? '#F4A300' : '#FF7B00'} />;
+          })}
+        </g>
+      );
+    case 'compass':
+      return (
+        <g>
+          <circle cx="100" cy="100" r="56" fill="#1F2A37" stroke="#F2A83B" strokeWidth="8" />
+          <polygon points="100,56 112,100 100,144 88,100" fill="#F2A83B" />
+          <polygon points="100,56 112,100 88,100" fill="#E8432E" />
+        </g>
+      );
+    case 'toyrocket':
+      return (
+        <g>
+          <path d="M100 32 C122 60 126 106 116 140 L84 140 C74 106 78 60 100 32 Z" fill="#E8432E" />
+          <circle cx="100" cy="84" r="14" fill="#FFF3C4" />
+          <polygon points="84,120 62,146 84,140" fill="#14110F" />
+          <polygon points="116,120 138,146 116,140" fill="#14110F" />
+          <circle cx="100" cy="142" r="8" fill="#FFF3C4" />
+        </g>
+      );
+    case 'apartmentkey':
+      return (
+        <g>
+          <circle cx="80" cy="70" r="24" fill="none" stroke="#F28C38" strokeWidth="8" />
+          <rect x="75" y="92" width="10" height="62" rx="3" fill="#F28C38" />
+          <rect x="85" y="130" width="16" height="8" fill="#F28C38" />
+          <rect x="85" y="144" width="12" height="8" fill="#F28C38" />
+          <polygon points="132,88 158,110 158,144 106,144 106,110" fill="#F9EEDD" stroke="#3B2417" strokeWidth="3" />
+        </g>
+      );
+  }
+}
