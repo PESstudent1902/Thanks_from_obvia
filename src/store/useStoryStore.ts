@@ -100,6 +100,7 @@ interface StoryState {
   wrongAttempts: number;
   lockoutUntil: number | null;
   webglAvailable: boolean;
+  charmReady: boolean;
 
   startStory: () => void;
   nextSlide: () => void;
@@ -119,6 +120,7 @@ interface StoryState {
   enterPersonalSequence: () => void;
   watchAgain: () => void;
   setWebglAvailable: (available: boolean) => void;
+  setCharmReady: (ready: boolean) => void;
 }
 
 const SESSION_MUTE_KEY = 'obvia_muted';
@@ -160,6 +162,7 @@ export const useStoryStore = create<StoryState>((set, get) => ({
   wrongAttempts: 0,
   lockoutUntil: null,
   webglAvailable: detectWebglSupport(),
+  charmReady: false,
 
   startStory: () => set({ started: true, phase: 'opening', slideIndex: 0, direction: 1 }),
 
@@ -264,6 +267,7 @@ export const useStoryStore = create<StoryState>((set, get) => ({
       unlockPhase: 'opening',
       wrongAttempts: 0,
       lockoutUntil: null,
+      charmReady: false,
     });
   },
 
@@ -287,4 +291,5 @@ export const useStoryStore = create<StoryState>((set, get) => ({
   },
 
   setWebglAvailable: (webglAvailable) => set({ webglAvailable }),
+  setCharmReady: (charmReady) => set({ charmReady }),
 }));

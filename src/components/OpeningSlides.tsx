@@ -8,6 +8,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion';
 import { useStoryStore } from '../store/useStoryStore';
 import { audioEngine } from '../audio/AudioEngine';
 import { unsealCode } from '../vault/unseal';
+import { VAULT_VERSION } from 'virtual:audio-tracks';
 import type { VaultFile } from '../types/story';
 
 // Slide 1: Greetings from Obvia (paired with 3D extruded OBVIA wordmark in persistent canvas)
@@ -331,10 +332,10 @@ export function Slide4Unlock() {
   const unlockPerson = useStoryStore((s) => s.unlockPerson);
   const enterPersonalSequence = useStoryStore((s) => s.enterPersonalSequence);
 
-  // Fetch vault.json lazily on Slide 4 mount (never before needed)
+  // Fetch vault.json lazily on Slide 4 mount with version query + no-store to prevent stale CDN/browser cache
   useEffect(() => {
     let active = true;
-    fetch('/vault.json')
+    fetch(`/vault.json?v=${VAULT_VERSION}`, { cache: 'no-store' })
       .then((res) => res.json())
       .then((data: VaultFile) => {
         if (active) vaultRef.current = data;
@@ -378,7 +379,7 @@ export function Slide4Unlock() {
 
     try {
       if (!vaultRef.current) {
-        const res = await fetch('/vault.json');
+        const res = await fetch(`/vault.json?v=${VAULT_VERSION}`, { cache: 'no-store' });
         vaultRef.current = (await res.json()) as VaultFile;
       }
 

@@ -230,5 +230,11 @@ function renderCharmSvg(charmId: CharmId, theme: PersonTheme) {
           <text x="148" y="119" textAnchor="middle" fill="#F4F1EA" fontSize="10" fontFamily="monospace">DPS</text>
         </g>
       );
+    default:
+      return (
+        <g>
+          <circle cx="100" cy="100" r="42" fill={s} stroke={a} strokeWidth="6" />
+        </g>
+      );
   }
 }

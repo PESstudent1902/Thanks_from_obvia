@@ -5,4 +5,5 @@ declare module 'virtual:audio-tracks' {
     hasBed: boolean;
     hasSpecial: boolean;
   };
+  export const VAULT_VERSION: string;
 }

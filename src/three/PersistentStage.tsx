@@ -22,6 +22,26 @@ import { CHARM_COMPONENTS, preloadCharm } from '../charms/charmRegistry';
 import { useStoryStore } from '../store/useStoryStore';
 import { useReducedMotion } from '../hooks/useReducedMotion';
 
+class PostFxErrorBoundary extends Component<
+  { onError: () => void; children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch() {
+    this.props.onError();
+  }
+
+  render() {
+    if (this.state.hasError) return null;
+    return this.props.children;
+  }
+}
+
 function CharmReadySignal({ onReady }: { onReady: () => void }) {
   useEffect(() => {
     onReady();
@@ -88,6 +108,7 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
     const unlockPhase = useStoryStore((s) => s.unlockPhase);
     const paused = useStoryStore((s) => s.paused || s.holdPaused || s.dragPaused);
     const setWebglAvailable = useStoryStore((s) => s.setWebglAvailable);
+    const setCharmReady = useStoryStore((s) => s.setCharmReady);
     const webglAvailable = useStoryStore((s) => s.webglAvailable);
     const reduced = useReducedMotion();
 
@@ -149,12 +170,13 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
 
     const handleCharmReady = useCallback(() => {
       if (!person) return;
+      setCharmReady(true);
       requestAnimationFrame(() => {
         requestAnimationFrame(() => {
           setWarmedCharmId(person.charmId);
         });
       });
-    }, [person]);
+    }, [person, setCharmReady]);
 
     const activeStageBg = showCharm && person
       ? person.theme.surfaceAlt
@@ -165,6 +187,13 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
       : BRAND_COLORS.signalOrange;
 
     const CharmComponent = person ? CHARM_COMPONENTS[person.charmId] : null;
+
+    // If an old cached vault ever supplies an unknown charmId, fall back to 2D view immediately
+    useEffect(() => {
+      if (person && !CharmComponent) {
+        setWebglAvailable(false);
+      }
+    }, [person, CharmComponent, setWebglAvailable]);
 
     const has3DContent = showWordmark || showRing || showCharm;
     const shouldRenderLoop = !tabHidden && (has3DContent || needsWarmup);
@@ -261,14 +290,16 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
               </CharmRig>
             ) : null}
 
-            {(showCharm || needsWarmup) && bloomEnabled ? (
-              <EffectComposer multisampling={0}>
-                <Bloom
-                  intensity={showCharm ? 0.22 : 0}
-                  luminanceThreshold={0.86}
-                  mipmapBlur
-                />
-              </EffectComposer>
+            {showCharm && bloomEnabled ? (
+              <PostFxErrorBoundary onError={() => setBloomEnabled(false)}>
+                <EffectComposer multisampling={0}>
+                  <Bloom
+                    intensity={0.22}
+                    luminanceThreshold={0.86}
+                    mipmapBlur
+                  />
+                </EffectComposer>
+              </PostFxErrorBoundary>
             ) : null}
           </Canvas>
         </WebGLErrorBoundary>

@@ -642,6 +642,7 @@ interface CharmSlideProps {
 
 export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps) {
   const webglAvailable = useStoryStore((s) => s.webglAvailable);
+  const charmReady = useStoryStore((s) => s.charmReady);
   const setDragPaused = useStoryStore((s) => s.setDragPaused);
   const paused = useStoryStore((s) => s.paused || s.holdPaused);
   const nextSlide = useStoryStore((s) => s.nextSlide);
@@ -755,7 +756,7 @@ export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps)
           cursor: 'grab',
         }}
       >
-        {!webglAvailable ? (
+        {!webglAvailable || !charmReady ? (
           <CharmFallback2D charmId={person.charmId} theme={person.theme} />
         ) : null}
       </div>
