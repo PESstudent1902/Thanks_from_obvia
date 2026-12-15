@@ -24,7 +24,8 @@ export type CharmId =
   | 'apartmentkey'
   | 'ladyjustice'
   | 'twinducks'
-  | 'basketball';
+  | 'basketball'
+  | 'energycans';
 
 export interface PersonTheme {
   mood: string;

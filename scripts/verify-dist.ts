@@ -34,8 +34,8 @@ function main() {
   const distVault = JSON.parse(readFileSync(distVaultPath, 'utf8')) as {
     entries?: Array<{ id: string; salt: string; iv: string; data: string }>;
   };
-  if (!Array.isArray(distVault.entries) || distVault.entries.length !== 18) {
-    console.error('DIST VERIFICATION FAILED: dist/vault.json must contain 18 entries.');
+  if (!Array.isArray(distVault.entries) || distVault.entries.length !== 19) {
+    console.error('DIST VERIFICATION FAILED: dist/vault.json must contain 19 entries.');
     process.exit(1);
   }
 

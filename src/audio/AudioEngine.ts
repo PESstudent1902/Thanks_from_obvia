@@ -466,6 +466,31 @@ class ObviaAudioEngine {
       slap.stop(now + 0.055);
     }
   }
+
+  public playCanClink() {
+    if (!this.ctx || !this.sfxGain || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    // Dual-partial crisp aluminum can clink
+    const partials = [
+      { freq: 2940, gain: 0.13, decay: 0.18 },
+      { freq: 4480, gain: 0.08, decay: 0.14 },
+      { freq: 1620, gain: 0.05, decay: 0.22 },
+    ];
+    for (const p of partials) {
+      const osc = this.ctx.createOscillator();
+      const g = this.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(p.freq, now);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(p.gain, now + 0.004);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + p.decay);
+      osc.connect(g);
+      g.connect(this.sfxGain);
+      osc.start(now);
+      osc.stop(now + p.decay + 0.02);
+    }
+  }
 }
 
 export const audioEngine = new ObviaAudioEngine();

@@ -84,7 +84,7 @@ export function getNameComposition(person: PersonPayload): NameComposition {
   const aligns: Array<'left' | 'right' | 'center'> = ['left', 'right', 'center'];
   return {
     variant,
-    align: aligns[(h >> 3) % aligns.length],
+    align: aligns[(h >>> 3) % aligns.length],
     useInvertedSurface: (h & 2) === 2,
     rotateGhostDeg: ((h % 5) - 2) * 3,
   };

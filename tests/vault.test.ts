@@ -19,19 +19,19 @@ describe('OBVIA Vault & Story Integrity', () => {
   const sourcePeople = JSON.parse(readFileSync(SOURCE_PATH, 'utf8')) as SourcePerson[];
   const vault = JSON.parse(readFileSync(VAULT_PATH, 'utf8')) as VaultFile;
 
-  it('has exactly 18 unique people with 8-digit codes', () => {
-    expect(sourcePeople).toHaveLength(18);
+  it('has exactly 19 unique people with 8-digit codes', () => {
+    expect(sourcePeople).toHaveLength(19);
     const codes = new Set(sourcePeople.map((p) => p.code));
-    expect(codes.size).toBe(18);
+    expect(codes.size).toBe(19);
     for (const p of sourcePeople) {
       expect(p.code).toMatch(/^\d{8}$/);
     }
   });
 
-  it('seals and unseals all 18 people accurately with zero code leakage', async () => {
+  it('seals and unseals all 19 people accurately with zero code leakage', async () => {
     const tmpOut = resolve(ROOT, 'node_modules/.cache/test-vault.json');
     const sealed = buildVaultFromSource(SOURCE_PATH, tmpOut);
-    expect(sealed.entries).toHaveLength(18);
+    expect(sealed.entries).toHaveLength(19);
     expect(sealed.iterations).toBeGreaterThanOrEqual(310_000);
 
     const serialized = JSON.stringify(sealed);

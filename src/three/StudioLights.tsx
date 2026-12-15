@@ -39,10 +39,10 @@ export function StudioLights({
             target={[0, 0, 0]}
           />
           <Lightformer
-            form="ring"
+            form="rect"
             intensity={1.1}
             color={accentColor}
-            scale={[3, 3, 1]}
+            scale={[1.4, 5, 1]}
             position={[4, -1, 3]}
             target={[0, 0, 0]}
           />

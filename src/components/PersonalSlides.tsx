@@ -661,7 +661,7 @@ export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps)
 
   useEffect(() => {
     audioEngine.setDucked(true);
-    if (person.charmId !== 'twinducks') {
+    if (person.charmId !== 'twinducks' && person.charmId !== 'energycans') {
       audioEngine.playChime(false);
     }
     return () => {
@@ -715,7 +715,9 @@ export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps)
   };
 
   const hintText =
-    person.charmId === 'twinducks' || person.charmId === 'basketball'
+    person.charmId === 'twinducks' ||
+    person.charmId === 'basketball' ||
+    person.charmId === 'energycans'
       ? UI_COPY.charmTapDragHint
       : UI_COPY.charmDragHint;
 
@@ -767,7 +769,8 @@ export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps)
           text={person.charmCaption}
           className="t-serif"
           delaySec={0.08}
-          durationSec={1.05}
+          staggerSec={0.024}
+          durationSec={0.82}
           paused={paused}
           style={{
             margin: 0,

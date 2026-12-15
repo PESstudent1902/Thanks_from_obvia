@@ -20,6 +20,7 @@ const CHARM_LOADERS: Record<CharmId, () => Promise<{ default: ComponentType<Char
   ladyjustice: () => import('./ladyjustice'),
   twinducks: () => import('./twinducks'),
   basketball: () => import('./basketball'),
+  energycans: () => import('./energycans'),
 };
 
 export function preloadCharm(charmId: CharmId): void {
@@ -49,4 +50,5 @@ export const CHARM_COMPONENTS: Record<
   ladyjustice: lazy(CHARM_LOADERS.ladyjustice),
   twinducks: lazy(CHARM_LOADERS.twinducks),
   basketball: lazy(CHARM_LOADERS.basketball),
+  energycans: lazy(CHARM_LOADERS.energycans),
 };

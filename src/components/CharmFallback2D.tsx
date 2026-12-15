@@ -230,6 +230,20 @@ function renderCharmSvg(charmId: CharmId, theme: PersonTheme) {
           <text x="148" y="119" textAnchor="middle" fill="#F4F1EA" fontSize="10" fontFamily="monospace">DPS</text>
         </g>
       );
+    case 'energycans':
+      return (
+        <g>
+          <g transform="rotate(3 74 100)">
+            <rect x="52" y="34" width="42" height="128" rx="7" fill="#C9D1D9" stroke="#0D1B2A" strokeWidth="3" />
+            <rect x="52" y="72" width="42" height="44" fill="#0D1B2A" />
+            <rect x="52" y="72" width="42" height="5" fill="#FF6B5A" />
+          </g>
+          <g transform="rotate(-4 126 110)">
+            <rect x="102" y="54" width="52" height="108" rx="7" fill="#15181D" stroke="#C9D1D9" strokeWidth="2.5" />
+            <line x1="112" y1="96" x2="144" y2="96" stroke="#FF6B5A" strokeWidth="4" />
+          </g>
+        </g>
+      );
     default:
       return (
         <g>

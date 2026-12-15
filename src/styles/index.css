@@ -260,6 +260,8 @@ button:focus-visible {
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
+  padding-bottom: 0.16em;
+  margin-bottom: -0.16em;
 }
 
 .mask-word-inner {
