@@ -195,5 +195,35 @@ function renderCharmSvg(charmId: CharmId, theme: PersonTheme) {
           <polygon points="132,88 158,110 158,144 106,144 106,110" fill="#F9EEDD" stroke="#3B2417" strokeWidth="3" />
         </g>
       );
+    case 'ladyjustice':
+      return (
+        <g>
+          <rect x="64" y="152" width="72" height="18" rx="4" fill="#EAE3D5" stroke="#14213D" strokeWidth="2.5" />
+          <path d="M84 152 L92 90 L108 90 L116 152 Z" fill="#C9A24B" />
+          <circle cx="100" cy="72" r="14" fill="#C9A24B" />
+          <rect x="86" y="66" width="28" height="6" fill="#F5EFE2" />
+          <path d="M52 74 L148 74" stroke="#C9A24B" strokeWidth="4" />
+          <path d="M58 74 L48 102 L68 102 Z M142 74 L132 102 L152 102 Z" fill="none" stroke="#F5EFE2" strokeWidth="2.5" />
+        </g>
+      );
+    case 'bffpendant':
+      return (
+        <g>
+          <path d="M96 144 C64 120 48 92 64 72 C76 58 92 68 96 78 L90 96 L100 112 L92 128 Z" fill="#7CC4F2" stroke="#111D2B" strokeWidth="3" />
+          <path d="M104 144 C136 120 152 92 136 72 C124 58 108 68 104 78 L98 96 L108 112 L100 128 Z" fill="#FFE08A" stroke="#111D2B" strokeWidth="3" />
+          <text x="76" y="102" textAnchor="middle" fill="#111D2B" fontSize="18" fontWeight="800">V</text>
+          <text x="124" y="102" textAnchor="middle" fill="#111D2B" fontSize="18" fontWeight="800">H</text>
+        </g>
+      );
+    case 'basketball':
+      return (
+        <g>
+          <rect x="44" y="154" width="112" height="14" rx="4" fill="#C98A4B" stroke="#121826" strokeWidth="3" />
+          <circle cx="100" cy="96" r="46" fill="#C96D2E" stroke="#121826" strokeWidth="4" />
+          <path d="M54 96 L146 96 M100 50 L100 142 M66 64 C84 84 84 108 66 128 M134 64 C116 84 116 108 134 128" fill="none" stroke="#121826" strokeWidth="3.5" />
+          <rect x="132" y="106" width="32" height="18" rx="3" fill="#121826" stroke="#C98A4B" strokeWidth="2" />
+          <text x="148" y="119" textAnchor="middle" fill="#F4F1EA" fontSize="10" fontFamily="monospace">DPS</text>
+        </g>
+      );
   }
 }

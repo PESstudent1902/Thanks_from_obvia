@@ -637,9 +637,10 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
 interface CharmSlideProps {
   person: PersonPayload;
   onDragDelta: (dx: number, dy: number) => void;
+  onCharmTap?: () => void;
 }
 
-export function CharmSlide({ person, onDragDelta }: CharmSlideProps) {
+export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps) {
   const webglAvailable = useStoryStore((s) => s.webglAvailable);
   const setDragPaused = useStoryStore((s) => s.setDragPaused);
   const paused = useStoryStore((s) => s.paused || s.holdPaused);
@@ -659,11 +660,13 @@ export function CharmSlide({ person, onDragDelta }: CharmSlideProps) {
 
   useEffect(() => {
     audioEngine.setDucked(true);
-    audioEngine.playChime(false);
+    if (person.charmId !== 'bffpendant') {
+      audioEngine.playChime(false);
+    }
     return () => {
       audioEngine.setDucked(false);
     };
-  }, [person.id]);
+  }, [person.id, person.charmId]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();
@@ -704,9 +707,16 @@ export function CharmSlide({ person, onDragDelta }: CharmSlideProps) {
       } else if (relX > 0.68) {
         audioEngine.playWhoosh(1);
         nextSlide();
+      } else {
+        onCharmTap?.();
       }
     }
   };
+
+  const hintText =
+    person.charmId === 'bffpendant' || person.charmId === 'basketball'
+      ? UI_COPY.charmTapDragHint
+      : UI_COPY.charmDragHint;
 
   return (
     <section
@@ -729,7 +739,7 @@ export function CharmSlide({ person, onDragDelta }: CharmSlideProps) {
     >
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <span className="t-mono" style={{ fontSize: '11px', opacity: 0.72 }}>
-          {UI_COPY.charmDragHint}
+          {hintText}
         </span>
         <span className="t-mono" style={{ fontSize: '11px', opacity: 0.72 }}>
           {person.name}

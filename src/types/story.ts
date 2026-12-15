@@ -1,3 +1,11 @@
+import type { MutableRefObject } from 'react';
+
+export interface CharmSceneProps {
+  visible?: boolean;
+  tapSignal?: number;
+  dragImpulseRef?: MutableRefObject<{ rx: number; ry: number }>;
+}
+
 export type CharmId =
   | 'powerbank'
   | 'blueant'
@@ -13,7 +21,10 @@ export type CharmId =
   | 'marigold'
   | 'compass'
   | 'toyrocket'
-  | 'apartmentkey';
+  | 'apartmentkey'
+  | 'ladyjustice'
+  | 'bffpendant'
+  | 'basketball';
 
 export interface PersonTheme {
   mood: string;

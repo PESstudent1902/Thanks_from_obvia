@@ -31,6 +31,7 @@ import {
 } from './components/PersonalSlides';
 import type { PersistentStageHandle } from './three/PersistentStage';
 import { getNameComposition } from './story/layoutAssignment';
+import { pickReadableInk } from './utils/colorContrast';
 import { UI_COPY } from './copy/uiCopy';
 
 const LazyPersistentStage = lazy(() =>
@@ -70,9 +71,10 @@ function getSlideThemeColors(
   }
 
   if (slide.kind === 'charm') {
+    const fg = pickReadableInk(t.surfaceAlt, [t.tertiary, t.inkOnPrimary, t.secondary]);
     return {
       bg: t.surfaceAlt,
-      fg: t.tertiary,
+      fg,
       accent: t.accent,
       backdrop: t.primary,
     };
@@ -145,6 +147,7 @@ export function App() {
     typeof document !== 'undefined' && document.visibilityState === 'hidden'
   );
   const [mount3D, setMount3D] = useState(false);
+  const [charmTapSignal, setCharmTapSignal] = useState(0);
 
   const stageRef = useRef<HTMLDivElement | null>(null);
   const threeHandleRef = useRef<PersistentStageHandle | null>(null);
@@ -396,7 +399,11 @@ export function App() {
         ) : null;
       case 'charm':
         return person ? (
-          <CharmSlide person={person} onDragDelta={handleCharmDragDelta} />
+          <CharmSlide
+            person={person}
+            onDragDelta={handleCharmDragDelta}
+            onCharmTap={() => setCharmTapSignal((c) => c + 1)}
+          />
         ) : null;
       case 'signoff':
         return person ? (
@@ -454,6 +461,7 @@ export function App() {
               ref={threeHandleRef}
               currentSlideKind={started ? currentSlide.kind : 'gate'}
               dragDeltaRef={dragDeltaRef}
+              charmTapSignal={charmTapSignal}
               tabHidden={tabHidden}
             />
           </Suspense>

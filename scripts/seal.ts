@@ -61,8 +61,8 @@ export function buildVaultFromSource(sourcePath: string, outPath: string) {
   const raw = readFileSync(sourcePath, 'utf8');
   const people = JSON.parse(raw) as SourcePerson[];
 
-  if (people.length !== 15) {
-    throw new Error(`Expected 15 people in source, got ${people.length}`);
+  if (people.length !== 18) {
+    throw new Error(`Expected 18 people in source, got ${people.length}`);
   }
 
   const seenCodes = new Set<string>();
@@ -115,7 +115,7 @@ if (isMain) {
       !existing.globalSalt ||
       existing.iterations < ITERATIONS ||
       !Array.isArray(existing.entries) ||
-      existing.entries.length !== 15
+      existing.entries.length !== 18
     ) {
       throw new Error('Existing public/vault.json is invalid.');
     }

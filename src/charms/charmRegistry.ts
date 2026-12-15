@@ -1,7 +1,7 @@
 import { lazy, type ComponentType } from 'react';
-import type { CharmId } from '../types/story';
+import type { CharmId, CharmSceneProps } from '../types/story';
 
-const CHARM_LOADERS: Record<CharmId, () => Promise<{ default: ComponentType }>> = {
+const CHARM_LOADERS: Record<CharmId, () => Promise<{ default: ComponentType<CharmSceneProps> }>> = {
   powerbank: () => import('./powerbank'),
   blueant: () => import('./blueant'),
   redbull: () => import('./redbull'),
@@ -17,6 +17,9 @@ const CHARM_LOADERS: Record<CharmId, () => Promise<{ default: ComponentType }>> 
   compass: () => import('./compass'),
   toyrocket: () => import('./toyrocket'),
   apartmentkey: () => import('./apartmentkey'),
+  ladyjustice: () => import('./ladyjustice'),
+  bffpendant: () => import('./bffpendant'),
+  basketball: () => import('./basketball'),
 };
 
 export function preloadCharm(charmId: CharmId): void {
@@ -24,7 +27,10 @@ export function preloadCharm(charmId: CharmId): void {
 }
 
 // Every charm splits into its own lazy chunk and loads only after unlock
-export const CHARM_COMPONENTS: Record<CharmId, React.LazyExoticComponent<ComponentType>> = {
+export const CHARM_COMPONENTS: Record<
+  CharmId,
+  React.LazyExoticComponent<ComponentType<CharmSceneProps>>
+> = {
   powerbank: lazy(CHARM_LOADERS.powerbank),
   blueant: lazy(CHARM_LOADERS.blueant),
   redbull: lazy(CHARM_LOADERS.redbull),
@@ -40,4 +46,7 @@ export const CHARM_COMPONENTS: Record<CharmId, React.LazyExoticComponent<Compone
   compass: lazy(CHARM_LOADERS.compass),
   toyrocket: lazy(CHARM_LOADERS.toyrocket),
   apartmentkey: lazy(CHARM_LOADERS.apartmentkey),
+  ladyjustice: lazy(CHARM_LOADERS.ladyjustice),
+  bffpendant: lazy(CHARM_LOADERS.bffpendant),
+  basketball: lazy(CHARM_LOADERS.basketball),
 };

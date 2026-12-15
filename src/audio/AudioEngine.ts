@@ -400,6 +400,72 @@ class ObviaAudioEngine {
       osc.stop(now + (soft ? 0.95 : 1.8));
     });
   }
+
+  public playMagneticClick() {
+    if (!this.ctx || !this.sfxGain || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    // Sharp metallic snap transient
+    const click = this.ctx.createOscillator();
+    const clickGain = this.ctx.createGain();
+    click.type = 'triangle';
+    click.frequency.setValueAtTime(2150, now);
+    click.frequency.exponentialRampToValueAtTime(560, now + 0.028);
+    clickGain.gain.setValueAtTime(0.16, now);
+    clickGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+    click.connect(clickGain);
+    clickGain.connect(this.sfxGain);
+    click.start(now);
+    click.stop(now + 0.05);
+
+    // Subtle metallic body ring
+    const ring = this.ctx.createOscillator();
+    const ringGain = this.ctx.createGain();
+    ring.type = 'sine';
+    ring.frequency.setValueAtTime(1046.5, now + 0.008);
+    ringGain.gain.setValueAtTime(0.06, now + 0.008);
+    ringGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.38);
+    ring.connect(ringGain);
+    ringGain.connect(this.sfxGain);
+    ring.start(now + 0.008);
+    ring.stop(now + 0.42);
+  }
+
+  public playBounceThump() {
+    if (!this.ctx || !this.sfxGain || this.muted) return;
+    const now = this.ctx.currentTime;
+
+    // Hollow leather basketball thump
+    const thump = this.ctx.createOscillator();
+    const thumpGain = this.ctx.createGain();
+    thump.type = 'sine';
+    thump.frequency.setValueAtTime(155, now);
+    thump.frequency.exponentialRampToValueAtTime(58, now + 0.14);
+    thumpGain.gain.setValueAtTime(0.28, now);
+    thumpGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.22);
+    thump.connect(thumpGain);
+    thumpGain.connect(this.sfxGain);
+    thump.start(now);
+    thump.stop(now + 0.24);
+
+    // Light hardwood slap transient
+    if (this.noiseBuffer) {
+      const slap = this.ctx.createBufferSource();
+      slap.buffer = this.noiseBuffer;
+      const bp = this.ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.frequency.setValueAtTime(820, now);
+      bp.Q.value = 1.6;
+      const sg = this.ctx.createGain();
+      sg.gain.setValueAtTime(0.09, now);
+      sg.gain.exponentialRampToValueAtTime(0.0001, now + 0.045);
+      slap.connect(bp);
+      bp.connect(sg);
+      sg.connect(this.sfxGain);
+      slap.start(now);
+      slap.stop(now + 0.055);
+    }
+  }
 }
 
 export const audioEngine = new ObviaAudioEngine();

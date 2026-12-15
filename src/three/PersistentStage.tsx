@@ -68,11 +68,15 @@ function SnapshotHelper({
 interface PersistentStageProps {
   currentSlideKind: string;
   dragDeltaRef: React.MutableRefObject<{ rx: number; ry: number }>;
+  charmTapSignal: number;
   tabHidden: boolean;
 }
 
 export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStageProps>(
-  function PersistentStage({ currentSlideKind, dragDeltaRef, tabHidden }, ref) {
+  function PersistentStage(
+    { currentSlideKind, dragDeltaRef, charmTapSignal, tabHidden },
+    ref
+  ) {
     const [dpr, setDpr] = useState<number>(() =>
       typeof window !== 'undefined' ? Math.min(window.devicePixelRatio || 1, 2) : 1.5
     );
@@ -88,6 +92,7 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
     const reduced = useReducedMotion();
 
     const glRef = useRef<THREE.WebGLRenderer | null>(null);
+    const dragImpulseRef = useRef({ rx: 0, ry: 0 });
 
     // Preload the unlocked person's charm chunk immediately after unlock
     // so geometries, textures, and shaders are already hot before reaching the Charm slide.
@@ -240,12 +245,17 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
             {preMountCharm && CharmComponent ? (
               <CharmRig
                 dragDeltaRef={dragDeltaRef}
+                dragImpulseRef={dragImpulseRef}
                 reducedMotion={reduced}
                 paused={paused}
                 visible={showCharm}
               >
                 <Suspense fallback={null}>
-                  <CharmComponent />
+                  <CharmComponent
+                    visible={showCharm}
+                    tapSignal={charmTapSignal}
+                    dragImpulseRef={dragImpulseRef}
+                  />
                   <CharmReadySignal onReady={handleCharmReady} />
                 </Suspense>
               </CharmRig>

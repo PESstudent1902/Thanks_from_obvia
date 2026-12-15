@@ -5,6 +5,7 @@ import * as THREE from 'three';
 interface CharmRigProps {
   children: ReactNode;
   dragDeltaRef: React.MutableRefObject<{ rx: number; ry: number }>;
+  dragImpulseRef?: React.MutableRefObject<{ rx: number; ry: number }>;
   reducedMotion: boolean;
   paused: boolean;
   visible?: boolean;
@@ -13,6 +14,7 @@ interface CharmRigProps {
 export function CharmRig({
   children,
   dragDeltaRef,
+  dragImpulseRef,
   reducedMotion,
   paused,
   visible = true,
@@ -47,6 +49,11 @@ export function CharmRig({
 
     velRef.current.rx *= 0.88;
     velRef.current.ry *= 0.88;
+
+    if (dragImpulseRef) {
+      dragImpulseRef.current.rx = velRef.current.rx;
+      dragImpulseRef.current.ry = velRef.current.ry;
+    }
 
     if (!paused && !reducedMotion && Math.abs(velRef.current.ry) < 0.002) {
       rotRef.current.ry += delta * 0.42;

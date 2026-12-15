@@ -43,6 +43,7 @@ export const UI_COPY = {
   keypadClear: 'clear',
   keypadDel: 'del',
   charmDragHint: 'drag to turn',
+  charmTapDragHint: 'tap or drag',
   signoffBeat1: 'happy new year',
   signoffBeat2: 'from Vansh, OBVIA',
   saveCharmAction: 'save your charm',
