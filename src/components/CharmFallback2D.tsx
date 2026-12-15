@@ -206,13 +206,18 @@ function renderCharmSvg(charmId: CharmId, theme: PersonTheme) {
           <path d="M58 74 L48 102 L68 102 Z M142 74 L132 102 L152 102 Z" fill="none" stroke="#F5EFE2" strokeWidth="2.5" />
         </g>
       );
-    case 'bffpendant':
+    case 'twinducks':
       return (
         <g>
-          <path d="M96 144 C64 120 48 92 64 72 C76 58 92 68 96 78 L90 96 L100 112 L92 128 Z" fill="#7CC4F2" stroke="#111D2B" strokeWidth="3" />
-          <path d="M104 144 C136 120 152 92 136 72 C124 58 108 68 104 78 L98 96 L108 112 L100 128 Z" fill="#FFE08A" stroke="#111D2B" strokeWidth="3" />
-          <text x="76" y="102" textAnchor="middle" fill="#111D2B" fontSize="18" fontWeight="800">V</text>
-          <text x="124" y="102" textAnchor="middle" fill="#111D2B" fontSize="18" fontWeight="800">H</text>
+          <ellipse cx="100" cy="146" rx="64" ry="14" fill="#1B3654" stroke="#7CC4F2" strokeWidth="2.5" />
+          <ellipse cx="70" cy="120" rx="22" ry="16" fill="#7CC4F2" />
+          <circle cx="80" cy="96" r="14" fill="#7CC4F2" />
+          <ellipse cx="94" cy="98" rx="8" ry="4" fill="#FF8A34" />
+          <circle cx="84" cy="93" r="2.5" fill="#111D2B" />
+          <ellipse cx="130" cy="120" rx="22" ry="16" fill="#FFE08A" />
+          <circle cx="120" cy="96" r="14" fill="#FFE08A" />
+          <ellipse cx="106" cy="98" rx="8" ry="4" fill="#FF8A34" />
+          <circle cx="116" cy="93" r="2.5" fill="#111D2B" />
         </g>
       );
     case 'basketball':

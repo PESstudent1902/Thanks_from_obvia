@@ -660,7 +660,7 @@ export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps)
 
   useEffect(() => {
     audioEngine.setDucked(true);
-    if (person.charmId !== 'bffpendant') {
+    if (person.charmId !== 'twinducks') {
       audioEngine.playChime(false);
     }
     return () => {
@@ -714,7 +714,7 @@ export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps)
   };
 
   const hintText =
-    person.charmId === 'bffpendant' || person.charmId === 'basketball'
+    person.charmId === 'twinducks' || person.charmId === 'basketball'
       ? UI_COPY.charmTapDragHint
       : UI_COPY.charmDragHint;
 

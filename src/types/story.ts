@@ -23,7 +23,7 @@ export type CharmId =
   | 'toyrocket'
   | 'apartmentkey'
   | 'ladyjustice'
-  | 'bffpendant'
+  | 'twinducks'
   | 'basketball';
 
 export interface PersonTheme {

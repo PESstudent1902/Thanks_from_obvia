@@ -18,7 +18,7 @@ const CHARM_LOADERS: Record<CharmId, () => Promise<{ default: ComponentType<Char
   toyrocket: () => import('./toyrocket'),
   apartmentkey: () => import('./apartmentkey'),
   ladyjustice: () => import('./ladyjustice'),
-  bffpendant: () => import('./bffpendant'),
+  twinducks: () => import('./twinducks'),
   basketball: () => import('./basketball'),
 };
 
@@ -47,6 +47,6 @@ export const CHARM_COMPONENTS: Record<
   toyrocket: lazy(CHARM_LOADERS.toyrocket),
   apartmentkey: lazy(CHARM_LOADERS.apartmentkey),
   ladyjustice: lazy(CHARM_LOADERS.ladyjustice),
-  bffpendant: lazy(CHARM_LOADERS.bffpendant),
+  twinducks: lazy(CHARM_LOADERS.twinducks),
   basketball: lazy(CHARM_LOADERS.basketball),
 };
