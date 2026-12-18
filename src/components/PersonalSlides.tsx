@@ -261,24 +261,44 @@ interface BeatSlideProps {
   person: PersonPayload;
   beatIndex: number;
   layout: BeatLayoutVariant;
+  rapid?: boolean;
+  slowReturn?: boolean;
 }
 
-export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
+export function BeatSlide({
+  person,
+  beatIndex,
+  layout,
+  rapid = false,
+  slowReturn = false,
+}: BeatSlideProps) {
   const paused = useStoryStore((s) => s.paused || s.holdPaused);
   const reduced = useReducedMotion();
   const text = person.beats[beatIndex];
   const numeral = String(beatIndex + 1).padStart(2, '0');
   const frameRef = useRef<HTMLDivElement | null>(null);
 
+  const textDelay = rapid ? 0.01 : slowReturn ? 0.22 : 0.08;
+  const textStagger = rapid ? 0.02 : slowReturn ? 0.055 : 0.036;
+  const textDuration = rapid ? 0.18 : slowReturn ? 0.94 : 0.72;
+
   useEffect(() => {
     const el = frameRef.current;
     if (!el || reduced) return;
     if (layout === 'rotated-anchor') {
-      gsap.fromTo(el, { x: 26 }, { x: 0, duration: 0.72, ease: gsapEaseOut });
+      gsap.fromTo(
+        el,
+        { x: rapid ? 12 : 26 },
+        { x: 0, duration: rapid ? 0.16 : 0.72, ease: gsapEaseOut }
+      );
     } else if (layout === 'split-duotone') {
-      gsap.fromTo(el, { y: 18 }, { y: 0, duration: 0.78, ease: gsapEaseInOut });
+      gsap.fromTo(
+        el,
+        { y: rapid ? 10 : 18 },
+        { y: 0, duration: rapid ? 0.18 : 0.78, ease: gsapEaseInOut }
+      );
     }
-  }, [layout, beatIndex, reduced]);
+  }, [layout, beatIndex, rapid, reduced]);
 
   // Adaptive readable text size depending on message length
   const fontSize =
@@ -323,6 +343,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                 as="p"
                 text={text}
                 className="t-serif"
+                delaySec={textDelay}
+                staggerSec={textStagger}
+                durationSec={textDuration}
                 paused={paused}
                 style={{ margin: 0, fontSize, lineHeight: 1.28, color: fg }}
               />
@@ -363,6 +386,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                 as="p"
                 text={text}
                 className="t-display"
+                delaySec={textDelay}
+                staggerSec={textStagger}
+                durationSec={textDuration}
                 paused={paused}
                 style={{
                   margin: 0,
@@ -405,6 +431,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                 as="p"
                 text={text}
                 className="t-serif"
+                delaySec={textDelay}
+                staggerSec={textStagger}
+                durationSec={textDuration}
                 paused={paused}
                 style={{ margin: 0, fontSize, lineHeight: 1.3, color: fg }}
               />
@@ -437,6 +466,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                 as="p"
                 text={text}
                 className="t-serif"
+                delaySec={textDelay}
+                staggerSec={textStagger}
+                durationSec={textDuration}
                 paused={paused}
                 style={{ margin: 0, fontSize, lineHeight: 1.28, color: fg }}
               />
@@ -489,6 +521,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                 as="p"
                 text={text}
                 className="t-serif"
+                delaySec={textDelay}
+                staggerSec={textStagger}
+                durationSec={textDuration}
                 paused={paused}
                 style={{ margin: 0, fontSize, lineHeight: 1.28, color: bottomFg }}
               />
@@ -514,6 +549,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                 as="p"
                 text={partA}
                 className="t-display"
+                delaySec={textDelay}
+                staggerSec={textStagger}
+                durationSec={textDuration}
                 paused={paused}
                 style={{
                   margin: 0,
@@ -529,7 +567,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                   as="p"
                   text={partB}
                   className="t-serif"
-                  delaySec={0.28}
+                  delaySec={rapid ? 0.06 : slowReturn ? 0.36 : 0.28}
+                  staggerSec={textStagger}
+                  durationSec={textDuration}
                   paused={paused}
                   style={{ margin: 0, fontSize, lineHeight: 1.26, color: fg }}
                 />
@@ -567,6 +607,9 @@ export function BeatSlide({ person, beatIndex, layout }: BeatSlideProps) {
                 as="p"
                 text={text}
                 className="t-serif"
+                delaySec={textDelay}
+                staggerSec={textStagger}
+                durationSec={textDuration}
                 paused={paused}
                 style={{ margin: 0, fontSize, lineHeight: 1.3, color: fg }}
               />
@@ -638,9 +681,15 @@ interface CharmSlideProps {
   person: PersonPayload;
   onDragDelta: (dx: number, dy: number) => void;
   onCharmTap?: () => void;
+  isOutgoing?: boolean;
 }
 
-export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps) {
+export function CharmSlide({
+  person,
+  onDragDelta,
+  onCharmTap,
+  isOutgoing = false,
+}: CharmSlideProps) {
   const webglAvailable = useStoryStore((s) => s.webglAvailable);
   const charmReady = useStoryStore((s) => s.charmReady);
   const setDragPaused = useStoryStore((s) => s.setDragPaused);
@@ -660,14 +709,27 @@ export function CharmSlide({ person, onDragDelta, onCharmTap }: CharmSlideProps)
   });
 
   useEffect(() => {
+    if (isOutgoing) return;
     audioEngine.setDucked(true);
-    if (person.charmId !== 'twinducks' && person.charmId !== 'energycans') {
-      audioEngine.playChime(false);
-    }
+    const hasCustomPurr = person.charmId === 'tabbycat';
+
+    const revealTimer = window.setTimeout(() => {
+      if (hasCustomPurr) {
+        audioEngine.playChime(true);
+        audioEngine.startPurr();
+      } else if (person.charmId !== 'twinducks' && person.charmId !== 'energycans') {
+        audioEngine.playChime(false);
+      }
+    }, 45);
+
     return () => {
+      window.clearTimeout(revealTimer);
+      if (hasCustomPurr) {
+        audioEngine.stopPurr();
+      }
       audioEngine.setDucked(false);
     };
-  }, [person.id, person.charmId]);
+  }, [person.id, person.charmId, isOutgoing]);
 
   const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     e.stopPropagation();

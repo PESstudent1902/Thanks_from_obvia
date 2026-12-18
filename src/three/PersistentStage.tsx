@@ -290,7 +290,7 @@ export const PersistentStage = forwardRef<PersistentStageHandle, PersistentStage
               </CharmRig>
             ) : null}
 
-            {showCharm && bloomEnabled ? (
+            {showCharm && bloomEnabled && !person?.noBloom ? (
               <PostFxErrorBoundary onError={() => setBloomEnabled(false)}>
                 <EffectComposer multisampling={0}>
                   <Bloom

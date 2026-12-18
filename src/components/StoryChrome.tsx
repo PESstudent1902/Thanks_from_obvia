@@ -22,6 +22,8 @@ export function StoryChrome({
   const toggleMuted = useStoryStore((s) => s.toggleMuted);
   const nextSlide = useStoryStore((s) => s.nextSlide);
   const person = useStoryStore((s) => s.person);
+  const phase = useStoryStore((s) => s.phase);
+  const personalSlides = useStoryStore((s) => s.personalSlides);
 
   const isEffectivelyPaused = paused || holdPaused || dragPaused;
   const elapsedRef = useRef(0);
@@ -59,7 +61,13 @@ export function StoryChrome({
           fillRef.current.style.transform = `scaleX(${progress})`;
         }
         if (progress >= 1) {
-          audioEngine.playWhoosh(1);
+          const upcoming =
+            phase === 'personal' ? personalSlides[activeSegmentIndex + 1] : undefined;
+          if (upcoming?.rapid) {
+            audioEngine.playPunchHit(upcoming.rapidStep ?? 0);
+          } else {
+            audioEngine.playWhoosh(1);
+          }
           nextSlide();
           return;
         }
@@ -69,7 +77,15 @@ export function StoryChrome({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [currentSlide.key, currentSlide.durationMs, isEffectivelyPaused, nextSlide]);
+  }, [
+    currentSlide.key,
+    currentSlide.durationMs,
+    isEffectivelyPaused,
+    nextSlide,
+    phase,
+    personalSlides,
+    activeSegmentIndex,
+  ]);
 
   const handleToggleMute = (e: React.MouseEvent) => {
     e.stopPropagation();

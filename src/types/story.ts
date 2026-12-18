@@ -25,7 +25,8 @@ export type CharmId =
   | 'ladyjustice'
   | 'twinducks'
   | 'basketball'
-  | 'energycans';
+  | 'energycans'
+  | 'tabbycat';
 
 export interface PersonTheme {
   mood: string;
@@ -46,6 +47,8 @@ export interface PersonPayload {
   charmCaption: string;
   monoSubtitle: string;
   special: boolean;
+  noBloom?: boolean;
+  rapidBeats?: number[];
   theme: PersonTheme;
   beats: string[];
 }

@@ -244,6 +244,35 @@ function renderCharmSvg(charmId: CharmId, theme: PersonTheme) {
           </g>
         </g>
       );
+    case 'tabbycat':
+      return (
+        <g>
+          {/* Small slate cushion with apricot piping */}
+          <ellipse cx="78" cy="154" rx="46" ry="15" fill="#2A3044" stroke="#FFB26B" strokeWidth="3" />
+          {/* Sitting tabby body */}
+          <ellipse cx="78" cy="120" rx="26" ry="30" fill="#DC8E50" />
+          <ellipse cx="78" cy="124" rx="13" ry="20" fill="#FAF1E2" />
+          {/* Ears */}
+          <polygon points="56,74 52,44 74,62" fill="#DC8E50" />
+          <polygon points="100,74 104,44 82,62" fill="#DC8E50" />
+          {/* Head + whiskers */}
+          <circle cx="78" cy="78" r="24" fill="#DF9356" />
+          <circle cx="69" cy="76" r="3" fill="#1E2230" />
+          <circle cx="87" cy="76" r="3" fill="#1E2230" />
+          <ellipse cx="78" cy="86" rx="9" ry="7" fill="#FAF1E2" />
+          <polygon points="75,82 81,82 78,86" fill="#CA6E63" />
+          <path d="M52 84 L66 86 M50 90 L66 89 M104 84 L90 86 M106 90 L90 89" stroke="#FAF1E2" strokeWidth="1.8" strokeLinecap="round" />
+          {/* Tail curled around cream paws */}
+          <path d="M54 136 C44 150 62 162 94 156" fill="none" stroke="#8C4921" strokeWidth="8" strokeLinecap="round" />
+          <ellipse cx="70" cy="148" rx="6" ry="4" fill="#FAF1E2" />
+          <ellipse cx="86" cy="148" rx="6" ry="4" fill="#FAF1E2" />
+          {/* Plain unbranded cream & slate gamepad */}
+          <rect x="122" y="130" width="52" height="32" rx="12" fill="#EFE5D3" stroke="#1E2230" strokeWidth="2.5" />
+          <circle cx="136" cy="148" r="5" fill="#232839" />
+          <circle cx="158" cy="148" r="5" fill="#232839" />
+          <circle cx="163" cy="138" r="2.5" fill="#FFB26B" />
+        </g>
+      );
     default:
       return (
         <g>

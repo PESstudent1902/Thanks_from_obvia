@@ -10,6 +10,8 @@ interface SourcePerson {
   charmCaption: string;
   monoSubtitle: string;
   special: boolean;
+  noBloom?: boolean;
+  rapidBeats?: number[];
   theme: Record<string, string>;
   beats: string[];
 }
@@ -31,7 +33,7 @@ export function encryptPerson(
   const iv = randomBytes(16);
   const key = pbkdf2Sync(person.code, salt, iterations, 32, 'sha256');
 
-  const payload = {
+  const payload: Record<string, unknown> = {
     id: person.id,
     name: person.name,
     charmId: person.charmId,
@@ -41,6 +43,12 @@ export function encryptPerson(
     theme: person.theme,
     beats: person.beats,
   };
+  if (person.noBloom) {
+    payload.noBloom = true;
+  }
+  if (Array.isArray(person.rapidBeats) && person.rapidBeats.length > 0) {
+    payload.rapidBeats = person.rapidBeats;
+  }
 
   const plaintext = Buffer.from(JSON.stringify(payload), 'utf8');
   const cipher = createCipheriv('aes-256-gcm', key, iv);
@@ -61,8 +69,8 @@ export function buildVaultFromSource(sourcePath: string, outPath: string) {
   const raw = readFileSync(sourcePath, 'utf8');
   const people = JSON.parse(raw) as SourcePerson[];
 
-  if (people.length !== 19) {
-    throw new Error(`Expected 19 people in source, got ${people.length}`);
+  if (people.length !== 20) {
+    throw new Error(`Expected 20 people in source, got ${people.length}`);
   }
 
   const seenCodes = new Set<string>();
@@ -115,7 +123,7 @@ if (isMain) {
       !existing.globalSalt ||
       existing.iterations < ITERATIONS ||
       !Array.isArray(existing.entries) ||
-      existing.entries.length !== 19
+      existing.entries.length !== 20
     ) {
       throw new Error('Existing public/vault.json is invalid.');
     }

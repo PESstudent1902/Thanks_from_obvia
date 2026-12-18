@@ -166,13 +166,14 @@ export function App() {
     if (!started) return;
     const prev = prevSlideRef.current;
     if (prev && prev.key !== currentSlide.key) {
+      const isRapidCut = direction === 1 && Boolean(currentSlide.rapid);
       setOutgoingSlide(prev);
-      const t = window.setTimeout(() => setOutgoingSlide(null), 580);
+      const t = window.setTimeout(() => setOutgoingSlide(null), isRapidCut ? 105 : 580);
       prevSlideRef.current = currentSlide;
       return () => window.clearTimeout(t);
     }
     prevSlideRef.current = currentSlide;
-  }, [started, currentSlide]);
+  }, [started, currentSlide, direction]);
 
   // Animate active & outgoing slide containers on the compositor via Web Animations API
   useEffect(() => {
@@ -180,12 +181,30 @@ export function App() {
     const incoming = activeLayerRef.current;
     if (!incoming) return;
 
+    const isRapidCut = direction === 1 && Boolean(currentSlide.rapid);
+    const isSlowReturn = direction === 1 && Boolean(currentSlide.slowReturn);
+
     if (reduced) {
       const anim = incoming.animate([{ opacity: 0 }, { opacity: 1 }], {
-        duration: 280,
+        duration: isRapidCut ? 90 : 280,
         easing: 'ease-out',
         fill: 'none',
       });
+      return () => anim.cancel();
+    }
+
+    if (isRapidCut) {
+      const anim = incoming.animate(
+        [
+          { transform: 'translate3d(4%, 0, 0) scale(1.035)', opacity: 0.55 },
+          { transform: 'translate3d(0%, 0, 0) scale(1)', opacity: 1 },
+        ],
+        {
+          duration: 125,
+          easing: MOTION_TOKENS.easeOutCss,
+          fill: 'none',
+        }
+      );
       return () => anim.cancel();
     }
 
@@ -195,23 +214,40 @@ export function App() {
         { transform: 'translate3d(0%, 0, 0) scale(1)', opacity: 1 },
       ],
       {
-        duration: 520,
+        duration: isSlowReturn ? 680 : 520,
         easing: MOTION_TOKENS.easeInOutCss,
         fill: 'none',
       }
     );
     return () => anim.cancel();
-  }, [started, currentSlide.key, direction, reduced]);
+  }, [started, currentSlide.key, currentSlide.rapid, currentSlide.slowReturn, direction, reduced]);
 
   useEffect(() => {
     const outgoing = outgoingLayerRef.current;
     if (!outgoing) return;
+    const isRapidCut = direction === 1 && Boolean(currentSlide.rapid);
+
     if (reduced) {
       const anim = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
-        duration: 240,
+        duration: isRapidCut ? 75 : 240,
         easing: 'ease-out',
         fill: 'forwards',
       });
+      return () => anim.cancel();
+    }
+
+    if (isRapidCut) {
+      const anim = outgoing.animate(
+        [
+          { transform: 'translate3d(0%, 0, 0) scale(1)', opacity: 1 },
+          { transform: 'translate3d(-5%, 0, 0) scale(0.96)', opacity: 0 },
+        ],
+        {
+          duration: 90,
+          easing: MOTION_TOKENS.easeOutCss,
+          fill: 'forwards',
+        }
+      );
       return () => anim.cancel();
     }
 
@@ -227,7 +263,7 @@ export function App() {
       }
     );
     return () => anim.cancel();
-  }, [outgoingSlide?.key, direction, reduced]);
+  }, [outgoingSlide?.key, currentSlide.rapid, direction, reduced]);
 
   // Keep 3D stage unmounted until Gate is tapped so initial load stays lean and fast
   // (mounted in handleGateStart)
@@ -287,7 +323,12 @@ export function App() {
       if (e.key === 'ArrowRight') {
         if (currentSlide.kind === 'intro-unlock' || currentSlide.kind === 'signoff') return;
         e.preventDefault();
-        audioEngine.playWhoosh(1);
+        const upcoming = activeList[slideIndex + 1];
+        if (upcoming?.rapid) {
+          audioEngine.playPunchHit(upcoming.rapidStep ?? 0);
+        } else {
+          audioEngine.playWhoosh(1);
+        }
         nextSlide();
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
@@ -300,7 +341,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [started, currentSlide.kind, nextSlide, prevSlide, togglePaused]);
+  }, [started, currentSlide.kind, activeList, slideIndex, nextSlide, prevSlide, togglePaused]);
 
   const handleGateStart = useCallback(() => {
     setMount3D(true);
@@ -348,7 +389,12 @@ export function App() {
       audioEngine.playWhoosh(-1);
       prevSlide();
     } else if (currentSlide.kind !== 'signoff') {
-      audioEngine.playWhoosh(1);
+      const upcoming = activeList[slideIndex + 1];
+      if (upcoming?.rapid) {
+        audioEngine.playPunchHit(upcoming.rapidStep ?? 0);
+      } else {
+        audioEngine.playWhoosh(1);
+      }
       nextSlide();
     }
   };
@@ -377,7 +423,7 @@ export function App() {
     root.style.setProperty('--backdrop-bg', started ? themeColors.backdrop : '#141210');
   }, [started, themeColors]);
 
-  const renderSlideContent = (slide: ActiveSlideDescriptor) => {
+  const renderSlideContent = (slide: ActiveSlideDescriptor, isOutgoing = false) => {
     switch (slide.kind) {
       case 'intro-brand':
         return <Slide1Brand />;
@@ -395,6 +441,8 @@ export function App() {
             person={person}
             beatIndex={slide.beatIndex}
             layout={slide.beatLayout}
+            rapid={slide.rapid}
+            slowReturn={slide.slowReturn}
           />
         ) : null;
       case 'charm':
@@ -403,6 +451,7 @@ export function App() {
             person={person}
             onDragDelta={handleCharmDragDelta}
             onCharmTap={() => setCharmTapSignal((c) => c + 1)}
+            isOutgoing={isOutgoing}
           />
         ) : null;
       case 'signoff':
@@ -484,7 +533,7 @@ export function App() {
                 aria-hidden="true"
                 style={{ position: 'absolute', inset: 0, zIndex: 9, pointerEvents: 'none' }}
               >
-                {renderSlideContent(outgoingSlide)}
+                {renderSlideContent(outgoingSlide, true)}
               </div>
             ) : null}
 
@@ -494,7 +543,7 @@ export function App() {
               data-active-slide="true"
               style={{ position: 'absolute', inset: 0, zIndex: 10 }}
             >
-              {renderSlideContent(currentSlide)}
+              {renderSlideContent(currentSlide, false)}
             </div>
           </>
         )}

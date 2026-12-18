@@ -17,6 +17,9 @@ export interface ActiveSlideDescriptor {
   beatIndex?: number;
   beatLayout?: BeatLayoutVariant;
   durationMs: number | null;
+  rapid?: boolean;
+  rapidStep?: number;
+  slowReturn?: boolean;
 }
 
 export const OPENING_SLIDES: ActiveSlideDescriptor[] = [
@@ -57,14 +60,23 @@ export function buildPersonalSlides(person: PersonPayload): ActiveSlideDescripto
     },
   ];
 
+  const rapidSet = new Set(person.rapidBeats ?? []);
+  const rapidList = person.rapidBeats ?? [];
+
   person.beats.forEach((beatText, idx) => {
+    const rapidPos = rapidList.indexOf(idx);
+    const isRapid = rapidSet.has(idx);
+    const prevWasRapid = idx > 0 && rapidSet.has(idx - 1);
     slides.push({
       key: `${person.id}-beat-${idx}`,
       phase: 'personal',
       kind: 'beat',
       beatIndex: idx,
       beatLayout: layouts[idx],
-      durationMs: getBeatDurationMs(beatText),
+      durationMs: isRapid ? 1500 : getBeatDurationMs(beatText),
+      rapid: isRapid,
+      rapidStep: rapidPos >= 0 ? rapidPos : undefined,
+      slowReturn: !isRapid && prevWasRapid,
     });
   });
 
